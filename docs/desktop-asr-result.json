@@ -1,0 +1,12 @@
+{
+  "python": "3.14.10",
+  "versions": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.9.1",
+    "av": "16.1.0",
+    "huggingface-hub": "2.4.0"
+  },
+  "word_count": 80,
+  "elapsed_seconds": 7.88,
+  "valid_ordered_words": true
+}

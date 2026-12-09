@@ -1,0 +1,53 @@
+name: mindcut-studio
+
+services:
+  mindcut:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mindcut-studio:local
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 45s
+    ports:
+      - "127.0.0.1:${MINDCUT_PORT:-8000}:8000"
+    environment:
+      MINDCUT_CONTAINER: "1"
+      MINDCUT_DATA_DIR: /data
+      MINDCUT_ALLOWED_HOSTS: "127.0.0.1,localhost,[::1]"
+      MINDCUT_MAX_UPLOAD_MB: "${MINDCUT_MAX_UPLOAD_MB:-4096}"
+      MINDCUT_MAX_SOURCE_MINUTES: "${MINDCUT_MAX_SOURCE_MINUTES:-240}"
+      HF_HOME: /cache/huggingface
+      TZ: "${MINDCUT_TIMEZONE:-Asia/Manila}"
+      LLM_PROVIDER: "${LLM_PROVIDER:-openai_compatible}"
+      LLM_BASE_URL: "${LLM_BASE_URL:-http://host.docker.internal:31415/v1}"
+      LLM_MODEL: "${LLM_MODEL:-auto}"
+      LLM_API_KEY: "${LLM_API_KEY:-}"
+      LLM_RESPONSE_MODE: "${LLM_RESPONSE_MODE:-json_object}"
+      LLM_TIMEOUT: "${LLM_TIMEOUT:-180}"
+      LLM_MAX_TOKENS: "${LLM_MAX_TOKENS:-4096}"
+      WHISPER_MODEL: "${WHISPER_MODEL:-base}"
+      WHISPER_DEVICE: cpu
+      WHISPER_COMPUTE_TYPE: int8
+    volumes:
+      - mindcut_data:/data
+      - whisper_models:/cache/huggingface
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json,urllib.request; r=json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=5)); raise SystemExit(0 if r.get('ok') else 1)"
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  mindcut_data:
+  whisper_models:

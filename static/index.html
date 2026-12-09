@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10120f">
+  <meta name="description" content="Your local workspace for thoughtful, psychology-focused short-form video.">
+  <title>MindCut Studio</title>
+  <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css?v=1.6.0">
+  <link rel="stylesheet" href="/static/workstation.css?v=1.6.0">
+  <link rel="stylesheet" href="/static/performance-desk.css">
+  <script defer src="/static/link-import.js?v=1.6.0"></script>
+  <script defer src="/static/youtube-preview.js?v=1.6.0"></script>
+  <script defer src="/static/publishing-ui.js?v=1.6.0"></script>
+  <script defer src="/static/assistant-ui.js?v=1.6.0"></script>
+  <script defer src="/static/framing-editor.js?v=1.6.0"></script>
+  <script defer src="/static/workstation.js?v=1.6.0"></script>
+  <script defer src="/static/performance-desk.js?v=1.6.0"></script>
+  <script defer src="/static/app.js?v=1.6.0"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <div class="app-shell">
+    <aside id="studio-navigation" class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#studio" aria-label="MindCut Studio home">
+        <img src="/static/mark.svg" alt="" width="34" height="34">
+        <span>mindcut<span class="brand-studio">STUDIO</span></span>
+      </a>
+      <button class="new-project" data-action="new-project" title="New project"><span data-icon="plus"></span><span class="nav-text">New project</span><kbd>N</kbd></button>
+      <div class="nav-label">Workspace</div>
+      <nav id="main-nav">
+        <button class="nav-item active" data-view="studio" title="Studio"><span data-icon="studio"></span><span class="nav-text">Studio</span></button>
+        <button class="nav-item" data-view="projects" title="Projects"><span data-icon="layers"></span><span class="nav-text">Projects</span><span class="nav-count" id="project-count">0</span></button>
+        <button class="nav-item" data-view="presets" title="Style presets"><span data-icon="sliders"></span><span class="nav-text">Style presets</span></button>
+        <button class="nav-item" data-view="assistant" title="AI Assistant"><span data-icon="spark"></span><span class="nav-text">AI Assistant</span></button>
+        <button class="nav-item" data-view="automation" title="Automation"><span data-icon="terminal"></span><span class="nav-text">Automation</span></button>
+        <button class="nav-item" data-view="performance" title="Performance"><span data-icon="chart"></span><span class="nav-text">Performance</span></button>
+        <div class="nav-label nav-group-label">Distribution</div>
+        <button class="nav-item" data-view="accounts" title="Accounts"><span data-icon="link"></span><span class="nav-text">Accounts</span></button>
+        <button class="nav-item" data-view="publishing" title="Publishing"><span data-icon="calendar"></span><span class="nav-text">Publishing</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-item" data-view="settings" title="Settings"><span data-icon="settings"></span><span class="nav-text">Settings</span><span id="settings-indicator"></span></button>
+        <div class="local-footer" id="app-version">MindCut Studio</div>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" data-action="toggle-menu" aria-label="Toggle navigation" aria-controls="studio-navigation" aria-expanded="true"><span data-icon="menu"></span></button>
+        <div class="breadcrumb"><span>Workspace</span><span class="crumb-separator">/</span><strong id="breadcrumb-current">Studio</strong></div>
+        <div class="topbar-right"><span class="local-badge" id="connection-badge"><span class="status-dot"></span> Local workspace</span><button class="icon-button" data-action="workstation-health" aria-label="System health" title="System health"><span data-icon="chart"></span></button><button class="icon-button" data-view="settings" aria-label="Open settings" title="Settings"><span data-icon="settings"></span></button></div>
+      </header>
+      <main id="main" tabindex="-1"><div id="view"><div class="loading-state"><span class="loader"></span><p>Opening your workspace…</p></div></div></main>
+    </div>
+  </div>
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+  <dialog id="app-dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+</body>
+</html>

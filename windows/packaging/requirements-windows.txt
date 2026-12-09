@@ -1,0 +1,8 @@
+-r ../../requirements.txt
+-c tested-constraints.txt
+# Explicit Windows-only dependencies are needed when resolving wheels on Linux.
+pywebview==6.2.1
+pythonnet==3.2.1
+clr_loader==0.3.1
+colorama==0.4.6
+proxy_tools==0.1.0

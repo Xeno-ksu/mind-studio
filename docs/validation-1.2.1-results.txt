@@ -1,0 +1,58 @@
+MindCut Studio 1.2.1 key-saving update - 2026-11-27
+Python 3.12.14 on Linux
+
+..............................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 174 tests in 9.981s
+
+OK
+
+Node UI regression tests
+✔ normalizes real YouTube video URL shapes and removes playlist/tracking scope (3.128956ms)
+✔ accepts address-bar/plain-text drags and browser URI-list drags (0.876002ms)
+✔ rejects multiple source links and ambiguous mixed payloads (1.132787ms)
+✔ rejects non-video, spoofed, credential-bearing, and malformed links (0.932777ms)
+✔ FreeLLMAPI preset changes the form and waits for a key or explicit save (4.29181ms)
+✔ native preset keeps the loopback endpoint and an unchanged saved key (1.945931ms)
+✔ pasting a unified key autosaves only model fields and shows a confirmed saved state (2.601826ms)
+✔ navigating away immediately after paste still saves the captured key (1.711369ms)
+✔ a rerender restores the pending draft instead of erasing a pasted key (2.986833ms)
+✔ Test and Load models first save a freshly pasted key or changed endpoint (4.237104ms)
+✔ a save failure retains the key, stops provider requests, and can be retried (2.538644ms)
+✔ ordered autosaves cannot erase a newer key typed while a request is in flight (17.08285ms)
+✔ clearing the visible password input does not remove a saved credential (2.00417ms)
+✔ model discovery escapes IDs and only sends credentials through the local settings route (2.338133ms)
+✔ generation uses its explicit action and displays the actual response (1.941115ms)
+✔ failed discovery clears stale suggestions and leaves the model unchanged (1.506217ms)
+✔ Save settings persists the connection even if unrelated project defaults fail (2.663877ms)
+✔ a previous destination response cannot clear the key entered for a changed destination (3.774648ms)
+✔ stale video cannot open an external publishing flow (7.36799ms)
+✔ publishing approval is required before any schedule mutation (5.054833ms)
+✔ YouTube audience must be an explicit choice even with publishing approval (4.107819ms)
+✔ autopilot cannot be enabled without explicit public-posting consent (3.386496ms)
+✔ AI-generated disclosure is passed for an explicitly approved YouTube autopilot (3.730988ms)
+✔ unknown engagement remains absent rather than being recorded as zero (4.414451ms)
+✔ a running thread does not hide an actionable publishing worker error (8.67195ms)
+✔ stale posts can request cancellation while uncertain submissions remain visibly unconfirmed (2.461888ms)
+✔ pasted Buffer key auto-saves independently of incomplete storage and stays private (13.080677ms)
+✔ Sync saves and applies a just-pasted key before contacting Buffer (2.998946ms)
+✔ failed key save retains the input, reports the error, and prevents Sync until retry succeeds (3.166451ms)
+✔ autosave finishes after navigation and restores an unsaved key for retry after a failed save (3.375478ms)
+✔ editing the key while a save is in flight serializes writes and saves the newest key last (4.220839ms)
+✔ empty key keeps the existing credential and Sync does not overwrite it (2.824052ms)
+✔ pasting the current key keeps previously synced account cards (3.170374ms)
+✔ navigation flush waits for durable key save before allowing document teardown (4.950357ms)
+✔ unload flush dispatches the pending key with keepalive before debounce is discarded (2.791148ms)
+✔ failed navigation flush keeps the pending guard and reports an unsaved replacement (4.037441ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 304.367368
+
+Browser checks used isolated application data and test credentials only.
+Both keys survived a fresh Python process; the latest Buffer key survived a rapid page change and browser reload.
+Live provider credentials and native Windows installation were not tested.

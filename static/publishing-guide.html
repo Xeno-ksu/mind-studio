@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark"><title>Publishing setup · MindCut Studio</title>
+  <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    body{display:block;overflow:auto}main{max-width:920px;padding:50px 24px 80px;margin:auto}h1{font-size:clamp(34px,6vw,52px);line-height:1.08;letter-spacing:-2px;margin:25px 0 18px}h2{font-size:24px;margin:0 0 14px}h3{margin:24px 0 10px;font-size:17px}p,li{line-height:1.7;color:#b7bcb1}p{margin:12px 0}strong{color:#edf0e7}a{color:#d8f36a}ol,ul{padding-left:24px}li{padding:6px 0}section{margin:26px 0;padding:28px;border:1px solid #2b3028;border-radius:18px;background:#181c16}.intro{font-size:18px;max-width:740px}.step{display:inline-grid;place-items:center;background:#d8f36a;color:#17200c;width:33px;height:33px;border-radius:10px;font-size:17px;margin-right:10px;vertical-align:middle}table{width:100%;border-collapse:collapse;margin:18px 0}td,th{padding:13px 12px;border-bottom:1px solid #30352d;text-align:left;vertical-align:top}th{color:#edf0e7}td{color:#b7bcb1;line-height:1.55}code{overflow-wrap:anywhere;background:#252b21;padding:3px 5px;border-radius:4px;color:#d8f36a}.note{border-left:3px solid #d8f36a;padding:12px 18px;background:#22291a;border-radius:0 8px 8px 0}.top{display:flex;align-items:center;justify-content:space-between;gap:18px}.logo{display:flex;gap:10px;align-items:center;text-decoration:none;color:#edf0e7;font-weight:700;font-size:19px}.logo img{width:34px;height:34px}.footer{margin-top:24px}.small{font-size:13px}@media(max-width:600px){main{padding:28px 16px 50px}section{padding:20px 17px}td,th{padding:11px 8px;font-size:13px}.top{align-items:flex-start}.top>a:last-child{font-size:13px}}
+  </style>
+</head>
+<body><main>
+  <div class="top"><a class="logo" href="/#studio"><img src="/static/mark.svg" alt="">mindcut studio</a><a href="/#accounts">Return to Accounts →</a></div>
+  <h1>Connect once.<br>Keep your publishing moving.</h1>
+  <p class="intro">MindCut prepares your clips locally. Buffer handles the accepted schedule for YouTube and TikTok. A small media-storage connection lets the finished video reach Buffer automatically.</p>
+  <p class="note">Setup does not publish a video. Publishing starts when you approve a clip's schedule or explicitly enable autopilot.</p>
+
+  <section><h2><span class="step">1</span>Connect your social channels</h2>
+    <ol>
+      <li>Open <a href="https://publish.buffer.com/settings/channels" target="_blank" rel="noopener noreferrer">Buffer's channel settings</a>. Connect your intended YouTube channel and TikTok account through the services' own sign-in screens.</li>
+      <li>Choose <strong>automatic publishing</strong>, keep the channel queue unpaused, and use an account with permission to schedule posts.</li>
+      <li>Create your personal key in <a href="https://publish.buffer.com/settings/api" target="_blank" rel="noopener noreferrer">Buffer's API settings</a>.</li>
+      <li>In <a href="/#accounts">MindCut → Accounts</a>, paste the key, choose <strong>Save connections</strong>, then <strong>Sync accounts</strong>. Your actual channel names will appear.</li>
+    </ol>
+    <p>Your social passwords are entered only in their own services. MindCut stores the Buffer key locally and omits it from browser responses.</p>
+  </section>
+
+  <section><h2><span class="step">2</span>Set up final clip delivery</h2>
+    <p>Buffer's API reads videos from a public HTTPS address. MindCut creates that address by uploading your selected final MP4 to an S3-compatible bucket. The original source and transcript stay on your machine.</p>
+    <h3>One option: Cloudflare R2</h3>
+    <ol>
+      <li>Create a dedicated bucket for clips you intend to publish.</li>
+      <li>Follow Cloudflare's <a href="https://developers.cloudflare.com/r2/buckets/public-buckets/" target="_blank" rel="noopener noreferrer">public bucket guide</a> to connect a public custom domain. A custom domain is the supported option for ongoing use; <code>r2.dev</code> is intended for rate-limited development use.</li>
+      <li>Create storage credentials with access to write objects in this bucket, following the <a href="https://developers.cloudflare.com/r2/examples/aws/boto3/" target="_blank" rel="noopener noreferrer">R2 endpoint and credentials guide</a>.</li>
+      <li>Copy your own values into MindCut's <strong>Final clip delivery</strong> fields.</li>
+    </ol>
+    <table><thead><tr><th>MindCut field</th><th>Value for R2</th></tr></thead><tbody>
+      <tr><td>S3-compatible endpoint</td><td>Your account's S3 API endpoint, shaped like <code>https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com</code>. Do not add a bucket name.</td></tr>
+      <tr><td>Region</td><td><code>auto</code></td></tr>
+      <tr><td>Bucket name</td><td>The bucket you created.</td></tr>
+      <tr><td>Public HTTPS base URL</td><td>The domain serving this bucket, such as <code>https://clips.your-domain.com</code>. This is different from the S3 API endpoint.</td></tr>
+      <tr><td>Access key / secret key</td><td>The storage credentials authorized for that bucket.</td></tr>
+    </tbody></table>
+    <p>AWS S3 and other compatible storage can also work. For AWS, leave the custom endpoint blank and enter the actual bucket region and public media domain.</p>
+    <p class="note">Uploaded final clips are publicly retrievable by their URLs. Keep them available until the scheduled post publishes. MindCut does not change bucket permissions or automatically delete uploaded objects.</p>
+    <p class="small">Media addresses must be direct, stable HTTPS URLs without login or expiring signatures. MindCut checks anonymous access before submitting a post. See <a href="https://developers.buffer.com/guides/hosting-media.html" target="_blank" rel="noopener noreferrer">Buffer's media requirements</a>.</p>
+  </section>
+
+  <section><h2><span class="step">3</span>Schedule your first clip</h2>
+    <ol>
+      <li>Drop a YouTube link into Studio, prepare your clips, and render a current final MP4.</li>
+      <li>Open its editor and choose <strong>Schedule</strong>. Pick the accounts, check the copy, choose the YouTube audience setting, and review any AI-content disclosure.</li>
+      <li>Let MindCut select a posting slot, or set a custom time. Confirm permission to publish the selected clip.</li>
+      <li>Keep the app running until the queue says <strong>Scheduled in cloud</strong>. Buffer then owns the schedule and can post while your computer is off.</li>
+    </ol>
+    <p>Queued or uploading means the handoff is unfinished. A draft or needs-review state requires attention; it is not a successful scheduled publication. Later editor changes do not change a post already accepted by Buffer.</p>
+  </section>
+
+  <section><h2><span class="step">4</span>Turn on autopilot when ready</h2>
+    <p>In <a href="/#publishing">Publishing</a>, choose the accounts and audience/disclosure defaults, confirm publishing permission, and enable autopilot. It applies only to <strong>new projects created after enablement</strong> and only to verified final exports.</p>
+    <p>For the full link-to-schedule workflow, select <strong>auto-render</strong> in the new project's options. Your editorial model also needs to be configured and running. Earlier projects remain available for individual scheduling.</p>
+    <p>Turning autopilot off prevents new automatic submissions. Use the queue's cancellation controls for posts already queued or scheduled.</p>
+    <h3>What “recommended time” means</h3>
+    <p>The default experiment hours are 12:00, 18:00 and 21:00 in your audience timezone, initially Asia/Manila. These are starting hypotheses. The app needs at least 12 comparable observations across at least two tested hours before favoring an hour's median results.</p>
+    <p>YouTube and TikTok channels remain separate. Measurements are compared at the same age after publication. Buffer's daily metrics may not supply a fresh enough snapshot, so the app records that limitation and lets you enter actual timed observations.</p>
+  </section>
+  <p class="footer">The downloaded project includes <strong>docs/PUBLISHING_SETUP.md</strong> with supported fields, recovery behavior, backup guidance and validation details.</p>
+  <a class="btn primary" href="/#accounts">Open connection settings →</a>
+</main></body></html>

@@ -1,0 +1,8 @@
+MindCut Studio application icon
+
+Source: static/mark.svg in this project, copied here as mindcut.svg.
+The original mark was created for MindCut Studio during this project.
+The icon is a rasterization of that project-owned vector artwork; no third-party artwork or logo was used.
+
+Conversion: Inkscape exported the SVG to a 512 x 512 RGBA PNG, then Pillow wrote a multi-resolution Windows ICO.
+ICO dimensions: 16, 20, 24, 32, 40, 48, 64, 128 and 256 pixels.

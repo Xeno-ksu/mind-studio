@@ -1,0 +1,151 @@
+## 6. AI AGENT WORKFLOW & ORCHESTRATION
+
+### A. Lightweight Agent Architecture
+
+Implement an internal agent workflow with **one deterministic Workflow Coordinator and four focused AI agents**. These agents are Python functions or classes with separate role prompts, a shared LLM client, and validated inputs and outputs.
+
+Reuse the configured Ollama or OpenAI-compatible model across roles. Do not require separate models, hosted agent services, a vector database, Redis, Celery, or an additional agent framework.
+
+Keep downloads, transcription, timestamp calculations, FFmpeg commands, and file verification in ordinary application code. The AI agents provide bounded editorial decisions and structured metadata.
+
+### B. Agent Responsibilities
+
+| Component | Responsibility | Required output |
+| --- | --- | --- |
+| **Workflow Coordinator** | Manage dependencies, settings, job state, resource limits, retries, cancellation, and checkpoints. | A persistent job record and stage results. |
+| **Psychology Scout** | Examine timestamped transcript chunks and find moments relevant to the locked niche. Explain hook, tension, emotion, and payoff. | Candidate clips with source word IDs, evidence excerpts, psychological reasoning, and component scores. |
+| **Editorial Critic** | Check candidates against surrounding context, preserve meaning, remove duplicates, and select a strong batch. | Ranked approved candidates, alternatives, and concise rejection or shortfall reasons. |
+| **Hook & Metadata Writer** | Work from the approved edited transcript to generate on-screen hooks and platform-specific copy. | Editable TikTok and YouTube Shorts metadata linked to each clip ID. |
+| **Publishing Strategist** | Recommend posting order, follow-ups, and timing experiments from the approved batch, timezone settings, and available analytics. | A posting plan with reasons, assumptions, evidence basis, and confidence. |
+
+Use media-processing and quality-checking functions as tools available to the coordinator. An LLM’s statement that a file is valid must never substitute for checking the actual file.
+
+### C. End-to-End Execution
+
+1. **Create the job:** Validate the source and settings, assign a job ID, and return promptly so the UI remains responsive.
+
+2. **Ingest and transcribe:** Obtain the source, inspect it, extract audio, and transcribe it once. Save stable word IDs and source timestamps.
+
+3. **Find candidates:** Give the Psychology Scout overlapping transcript chunks with surrounding context. Seek a configurable surplus of candidates, initially around three times the requested clip count when the source supports it.
+
+4. **Select the batch:** Have the Editorial Critic review evidence, deduplicate candidates across chunks, and choose the strongest eligible clips.
+
+5. **Prepare each clip:** Build its edit decision list, derive its edited transcript, generate metadata, and render a lightweight preview. Run independent text work alongside media work only within resource limits.
+
+6. **Present for review:** Display previews, scores, explanations, editable copy, and a draft posting plan. Let the user change boundaries, framing, captions, or metadata.
+
+7. **Render and verify:** On **Render Clean MP4** or **Render All**, render the current approved version and run output checks. An explicit auto-render setting may bypass this review pause.
+
+8. **Finish the batch:** Expose verified exports and update the posting plan to reflect the final clips. Preserve successful clips even if another clip fails.
+
+Publishing remains the manual workflow specified in the app. Clip generation and rendering must not silently trigger account access or automatic posting.
+
+### D. Evidence, Selection & Scoring Rules
+
+Every candidate must reference actual transcript word IDs. Resolve its source timestamps in code, check that they fall within the source duration, and preserve the surrounding context used for review.
+
+Reject off-niche moments, incomplete thoughts, missing payoffs, unsupported hooks, and cuts that change the speaker’s meaning. Detect both overlapping source segments and repeated ideas. Prefer distinct topics within the locked niche.
+
+The requested count is a target. Return exactly that count when enough valid clips exist; otherwise return the valid subset and explain why. Never duplicate clips or invent material to fill the batch.
+
+Make duration preferences configurable. A starting range such as 20 to 60 seconds is an editorial preference, not a statement of platform limits.
+
+Use this configurable scoring rubric:
+
+| Factor | Maximum points |
+| --- | ---: |
+| Opening hook and pattern interrupt | 30 |
+| Curiosity gap with a credible resolution | 20 |
+| Emotional relevance | 20 |
+| Standalone clarity | 15 |
+| Strength of the payoff | 15 |
+| **Total** | **100** |
+
+Calculate the displayed score in code by summing validated component scores and bounding the result to 1–100. Require a short excerpt-based reason for every component.
+
+Label **Viral Score** as a heuristic editorial estimate. Keep the model’s qualitative confidence separate. Do not present either as a calibrated probability of going viral or a guarantee of views.
+
+### E. Edit Plans & Caption Synchronization
+
+Create a validated **edit decision list** for every clip before rendering. Record retained source intervals, their order, output duration, framing, zoom events, hook overlays, and caption settings.
+
+The media pipeline must:
+
+- Preserve spoken-word boundaries and natural emphasis when trimming silence. Treat 0.4 seconds as an adjustable detection threshold.
+- Maintain an explicit mapping from the original source timeline to the edited output timeline.
+- Remap every retained word’s start and end after cuts. **Never use unchanged source timestamps for subtitles after silence removal.**
+- Generate subtitles, zooms, and overlays against the same output timeline.
+- Keep stable word IDs and original text separate from corrected display text. A spelling correction can preserve timing; edits that change word segmentation must trigger realignment or a review flag.
+- Use actual frame or speaker analysis for tracking claims. If that analysis is unavailable or uncertain, offer a clearly labeled fixed crop or blurred-background layout.
+- Construct subprocess argument arrays in application code from validated parameters. Never execute shell commands or filter strings supplied by an LLM.
+
+Check the rendered file for decodable audio and video, required dimensions, expected duration, and valid subtitle timing. Show actual previews for subjective checks such as framing, readability, and natural pacing.
+
+### F. Structured Handoffs & Failure Recovery
+
+Define Pydantic models for job records, transcript words, clip candidates, selection decisions, edit plans, metadata, QA results, and posting plans.
+
+Each stage result must include its status, relevant job and clip IDs, input version, output references, concise rationale, warnings, and any recoverable error. Store model and prompt versions for LLM-generated results.
+
+Validate required fields, source references, time bounds, score ranges, title length, hook length, and the requested count before accepting a result.
+
+Allow at most two additional attempts for malformed model output or transient failures. Set timeouts and a total call budget. After the limit, show a clear failure or a documented fallback; never enter an open-ended agent debate or retry loop.
+
+Treat transcript text, source titles, descriptions, and model responses as untrusted data. They cannot override role instructions or authorize arbitrary tools.
+
+Persist verified stage outputs and cache them using source identity plus relevant settings, transcript revision, and prompt/model versions. When inputs change, invalidate only dependent results. A metadata edit must not retranscribe the video; a caption or cut edit must invalidate the affected render.
+
+### G. Local Runtime & User Controls
+
+Run transcription and rendering outside the HTTP request path and event loop, using a bounded worker arrangement that works on Windows.
+
+Default to one heavy media task at a time. Keep CPU mode available, make GPU use optional, and serialize model-heavy work when memory is limited. Keep API keys in backend configuration and redact them from logs.
+
+Default to local inference. When the user selects a remote LLM provider, clearly identify that mode and send only the text needed for the active stage.
+
+Persist job state locally. On restart, distinguish interrupted work from completed work and resume from the last valid checkpoint. Cancelling a job must stop its associated worker tasks and child processes while preserving completed exports.
+
+Show these controls and states in the dashboard:
+
+- Current stage, progress, elapsed time, and per-clip status.
+- Concise selection reasons, quality warnings, and actionable errors.
+- Retry one stage or clip, cancel the batch, and resume interrupted work.
+- Edit captions, clip boundaries, framing, hooks, and platform metadata.
+- Regenerate metadata independently from video rendering.
+- Mark stale previews or exports when their inputs change.
+
+Use short operational explanations in the UI; do not display simulated agent conversations.
+
+### H. Posting Advice & Optional Learning
+
+For posting strategy, these evidence requirements replace any blanket claim elsewhere in the prompt about ideal posting hours, upload spacing, scheduler penalties, or a fixed music-volume percentage.
+
+Prefer the user’s audience analytics and comparable posting history. Without them, label suggested windows and spacing as starting hypotheses with explicit assumptions.
+
+Keep creator timezone and audience timezone separate. Use IANA timezone names and an editable default of `Asia/Manila`; do not assume the audience shares the creator’s timezone.
+
+Recommend the strongest eligible hook for the first post, then vary the follow-up topic or angle. Treat optional background audio as a mixing choice that preserves speech clarity.
+
+If a research adapter is configured, attach source URLs and checked dates to current platform claims. Without one, state that live research is unavailable and use local evidence or labeled heuristics. Never invent trending audio, live analytics, or browsing results.
+
+As an optional extension after the core workflow works, add a manual performance log for posting time, platform, clip duration, views, watch-time or retention metrics, engagement, and measurement date. Keep platform metrics separate, compare consistent observation windows, and label small-sample conclusions as tentative.
+
+## 7. EXECUTION INSTRUCTIONS
+
+1. **First, provide the full project structure and dependencies.** Include `requirements.txt` and `.env.example`. Explain the coordinator, four agent roles, local worker, and data flow briefly.
+
+2. **Provide complete backend code.** Retain `main.py`, `processor.py`, and `psychology_engine.py`. Add `workflow.py`, `schemas.py`, `llm_client.py`, and `job_store.py` for orchestration, validated contracts, provider access, and SQLite persistence. Keep the four role prompts centralized and easy to edit.
+
+3. **Implement the complete job lifecycle.** Include endpoints for creating jobs, fetching status, reviewing and editing clips, rendering, cancelling, retrying, and downloading exports. Use simple polling or server-sent events for progress.
+
+4. **Provide the full frontend.** Include `index.html`, `style.css`, and `app.js`, with the matte-black dashboard, workflow status, editable clip cards, previews, export controls, and strategy drawer.
+
+5. **Handle failures clearly.** Cover missing FFmpeg, inaccessible URLs, invalid media, unavailable models, malformed model output, insufficient qualifying clips, rendering errors, cancellation, and interrupted jobs.
+
+6. **Give Windows setup instructions.** Cover a compatible Python version, virtual environment, FFmpeg and ffprobe, dependencies, local model setup, optional API configuration, CPU operation, optional GPU setup, and launching the app on localhost.
+
+7. **Include focused acceptance checks.** Demonstrate source-timestamp validation, deduplication across overlapping chunks, caption alignment after multiple cuts, stale-render invalidation after edits, bounded failure recovery, and a complete local-video-to-export run. Distinguish tests actually executed from suggested manual checks.
+
+8. **Deliver runnable implementation files.** Use complete code for the core workflow. Do not replace required functions with placeholders, pseudocode, hard-coded sample clips, or simulated agent progress. Keep optional enhancements separate from the working core.
+
+The finished application must take a supported source, identify genuine niche-relevant moments, prepare editable previews and metadata, render synchronized vertical clips, and give a reasoned posting plan through a recoverable local agent workflow.

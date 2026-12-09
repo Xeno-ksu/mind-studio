@@ -1,0 +1,9 @@
+{
+  "name": "mindcut-studio",
+  "private": true,
+  "version": "1.6.0",
+  "description": "Local Python video clipping studio; no Node dependencies required.",
+  "scripts": {
+    "dev": "python serve.py --preview"
+  }
+}
