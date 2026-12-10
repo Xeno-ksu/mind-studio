@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Load Windows export filter graphs from a file so timelines with many cuts do not exceed the Windows command-line limit.
+
 ## 1.6.0
 
 - Put source intake, caption previews, and live processing on one Studio screen.
