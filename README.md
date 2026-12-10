@@ -28,6 +28,9 @@ Read [Windows app setup](docs/WINDOWS_APP.md) for the full guide, backup locatio
 | Editorial workflow | Psychology Scout, Editorial Critic, Hook & Metadata Writer, and Publishing Strategist, coordinated by ordinary application code. |
 | Transcript editor | Select boundaries by actual words, correct individual caption words, remove selected words, inspect the source, and see a real audio waveform. |
 | Video editor | Source canvas, scrub-and-trim timeline, live composition preview, adjustable crop and blur, and separate camera and gameplay regions. Includes pause trimming, caption styling, a hook overlay, and speech loudness normalization. |
+| Studio and projects | Import, watch processing and preview captions in one place. Switch between grid and list views, spot duplicate sources, and inspect clips on the source timeline. |
+| Assistant and automation | Resume locally saved Assistant conversations, monitor active jobs, and review the publishing policy before enabling autopilot. |
+| Performance and calendar | Filter results by platform, date and measurement window; review scheduled posts on the weekly calendar. |
 | Reusable styles | Three built-in presets and saved personal presets. |
 | Exports | Verified portrait (1080×1920) and landscape (1920×1080) H.264/AAC MP4, ASS and SRT subtitles, platform copy, and edit recipe. The app adds no watermark. |
 | Recovery | Project history, persistent checkpoints, real progress, per-clip errors, cancel, retry, resume, and stale-export protection. |
@@ -37,6 +40,13 @@ Read [Windows app setup](docs/WINDOWS_APP.md) for the full guide, backup locatio
 | Timing | Compare observations for the same channel and measurement window. Rotate honest timing experiments while data is limited. Optional Buffer metrics collection checks freshness; manual observations remain available. |
 
 The Viral Score is an editorial heuristic, not a probability of going viral. The app can return fewer clips than requested when the source lacks enough distinct qualifying moments. Fixed crop and blurred background are implemented; speaker tracking is not.
+
+## Updating v1.6.0
+
+This source update fixes exports with many cuts on Windows: FFmpeg reads the edit timeline from a file instead of receiving it as one long command. See the [changelog](CHANGELOG.md) for the v1.6.0 features and subsequent fixes.
+
+- **Working from a Git clone:** Close MindCut and back up your [project data](#files-history-and-backup). In a clean checkout of `main`, run `git pull --ff-only origin main`. If Git reports local changes or diverged history, save your work before resolving it; do not reset or delete your checkout.
+- **Using an installed EXE:** A Git pull does not update the installed app. A new Setup EXE must be built and tested separately. The source update passed automated tests and a captioned export on Linux; the updated Windows installer has not been verified.
 
 ## Optional Docker setup
 
