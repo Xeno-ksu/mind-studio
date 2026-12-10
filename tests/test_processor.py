@@ -159,6 +159,16 @@ class YouTubeSourceTests(unittest.TestCase):
             direct.assert_not_called()
 
 
+class RenderGraphArgumentsTests(unittest.TestCase):
+    def test_windows_uses_graph_file_instead_of_long_command_line(self):
+        filters = [f"[0:v]trim=start={i}:end={i + 1}[v{i}]" for i in range(1500)]
+        self.assertGreater(len(";".join(filters)), 32767)
+        self.assertEqual(processor._render_graph_args(filters, windows=True),
+                         ["-/filter_complex", "filters.txt"])
+        self.assertEqual(processor._render_graph_args(["first", "second"], windows=False),
+                         ["-filter_complex", "first;second"])
+
+
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg integration needs FFmpeg and ffprobe")
 class RealRenderTests(unittest.TestCase):
     def test_real_multicut_render_and_decode(self):
