@@ -20,7 +20,7 @@ MindCut Studio now has a unified Studio workspace, a richer editor, and more tra
 - **Performance:** platform/date/measurement-window filters and weekly calendar.
 - **Windows reliability:** newly saved keys use Windows DPAPI; the FFmpeg edit graph is read from a file on Windows to avoid the command-length limit.
 
-**Validation:** the December 10 source patch passed 228 Python tests and 78 JavaScript tests on Linux, including a real captioned portrait export. A new [Windows installer validation workflow](https://github.com/Xeno-ksu/mind-studio/actions/runs/52047719014) is underway. A downloadable installer will be linked only after native validation and distribution checks; the source preview is not a Windows installer.
+**Validation:** the December 10 source patch passed 228 Python tests and 78 JavaScript tests on Linux, including a real captioned portrait export. On December 27, the [Windows installer validation workflow](https://github.com/Xeno-ksu/mind-studio/actions/runs/52047719014) built the x64 payload, completed isolated Setup on Windows Server 2022, verified bundled FFmpeg 9.1 and fixture-key persistence, and passed all 14 processor tests (including a real captioned portrait export). See [the test report](docs/VALIDATION-v1.6.0.md) for the exact tested revision and limits. The interactive Windows 11 desktop check and dependency redistribution review remain open; the source preview is not a downloadable installer.
 
 ### Known issues and release checklist
 
