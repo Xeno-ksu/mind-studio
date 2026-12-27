@@ -6,6 +6,10 @@ A personal, local video clipping studio for psychology, persuasion, cognitive bi
 
 Maintained by [Xeno-ksu on GitHub](https://github.com/Xeno-ksu). Report bugs in [MindCut Studio Issues](https://github.com/Xeno-ksu/mind-studio/issues).
 
+![MindCut Studio v1.6.0 workspace with source intake, processing stages, and caption preview](docs/screenshots/studio-v1.6.0.png)
+
+*Actual v1.6.0 source UI captured in an isolated Linux browser smoke test. The first-run setup banner reflects the clean test environment, not a Windows installer screenshot. No personal projects or credentials are shown.*
+
 ## Latest update — v1.6.0
 
 MindCut Studio now has a unified Studio workspace, a richer editor, and more transparent local processing.
