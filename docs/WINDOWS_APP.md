@@ -15,9 +15,9 @@ The app opens its own window. It starts its internal processing service automati
 
 WebView2 draws the app's interface; the Visual C++ runtime supports compiled processing dependencies. Microsoft documents these prerequisites in its [WebView2 deployment guide](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution) and [Visual C++ Redistributable download page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170). The installer obtains any missing Microsoft prerequisites from their official download locations.
 
-## Update an existing installation to 1.5.0
+## Update an existing installation
 
-Close MindCut Studio before running the new installer. Download the current ZIP from your MindCut download website, use **Extract All**, then run **MindCut-Studio-Setup.exe** from the extracted folder. Setup updates the existing per-user installation; you do not need to uninstall the previous version first.
+Close MindCut Studio and make a private backup before updating. The current v1.6.0 repository is a source snapshot; a new verified Setup EXE is not yet published. When a verified installer is listed on [GitHub Releases](https://github.com/Xeno-ksu/mind-studio/releases), download the named **MindCut-Studio-Setup.exe**, verify its SHA-256 against the release notes, then run Setup. It updates the existing per-user installation; you do not need to uninstall the previous version first. Do not confuse source ZIPs or the installed launcher with the Setup installer.
 
 Projects, settings, saved keys, publishing state and downloaded models remain in the separate `%LOCALAPPDATA%\MindCut Studio` folder. After opening the updated app, use Settings and Accounts to save any keys that the previous version did not successfully retain.
 
@@ -103,7 +103,7 @@ Keep the app open during download, transcription, editing operations, rendering,
 
 The desktop launcher chooses these locations automatically. Advanced environment overrides can change the effective paths when explicitly configured.
 
-Before making a backup, close MindCut and copy the entire `%LOCALAPPDATA%\MindCut Studio` folder. The data includes local API credentials and publishing encryption material, so store your backup privately. Restore to the original configured path; project records can contain absolute media paths.
+Before making a backup, close MindCut and copy the entire `%LOCALAPPDATA%\MindCut Studio` folder. The data includes local API credentials and publishing encryption material, so store your backup privately. Restore to the original configured path; project records can contain absolute media paths. Copy any referenced source media outside this directory too. The project's export ZIP contains deliverables, not all source media or project state; it is not a full restore backup. Newly saved Windows credentials are protected with Windows DPAPI; keep the backup private, and plan to re-enter provider keys on a different computer or Windows identity if the saved keys cannot be decrypted.
 
 The installer updates the application files separately from your data. Uninstalling the app preserves the separate project and model folders. It also leaves any accepted cloud publishing schedules intact; use the queue's cancellation controls for those schedules.
 
@@ -125,4 +125,4 @@ The installer updates the application files separately from your data. Uninstall
 
 This is an unsigned personal build. Windows may display an unrecognized-publisher notice.
 
-The package was assembled outside Windows. Automated application tests and available artifact checks do not constitute a Windows installation or native-window test. Live FreeLLMAPI access, YouTube downloads, and social publication still depend on the configured services and their availability. See [Validation](VALIDATION.md) for the checks actually completed.
+Earlier packages were assembled and checked in development environments. The current Windows validation workflow separately exercises the installer and bundled media runtime; it does not prove that the desktop window works on every Windows 11 PC. See the current [validation issue](https://github.com/Xeno-ksu/mind-studio/issues/2) for remaining checks. Live FreeLLMAPI access, YouTube downloads, and social publication still depend on the configured services and their availability. See [Validation](VALIDATION.md) for the checks actually completed.
