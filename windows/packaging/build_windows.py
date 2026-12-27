@@ -353,7 +353,7 @@ def assemble(build: Path) -> None:
         shutil.copy2(source, app / source.name)
     for name in ("static", "docs", "examples"):
         shutil.copytree(PROJECT / name, app / name, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-    for name in ("README.md", "requirements.txt"):
+    for name in ("README.md", "requirements.txt", "LICENSE"):
         shutil.copy2(PROJECT / name, app / name)
     shutil.copytree(PROJECT / "windows/assets", app / "windows/assets", dirs_exist_ok=True)
     shutil.copy2(HERE / "validate_install.py", stage / "runtime/validate_install.py")
@@ -433,7 +433,7 @@ def verify(build: Path) -> None:
     for path in (stage / "runtime/python.exe", stage / "runtime/pythonw.exe", stage / "runtime/bin/ffmpeg.exe", stage / "runtime/bin/ffprobe.exe", stage / "runtime/bin/deno.exe"):
         if pe_info(path)["pe_machine"] != "0x8664":
             raise RuntimeError(f"Expected Windows AMD64 binary: {path.name}")
-    sources = list(PROJECT.glob("*.py"))
+    sources = [*PROJECT.glob("*.py"), PROJECT / "README.md", PROJECT / "requirements.txt", PROJECT / "LICENSE"]
     for directory in ("static", "docs", "examples", "windows/assets"):
         sources.extend(path for path in (PROJECT / directory).rglob("*")
                        if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc")
