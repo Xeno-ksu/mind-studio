@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Include the app's MIT license in the Windows installer payload and verify the staged license, README, and requirements hashes.
+- Add a GitHub Actions workflow for isolated native setup, FFmpeg regression tests and an actual clean source-UI screenshot; validation and public binary redistribution review are tracked in Issues #2 and #3.
+- Clarify v1.6.0 release availability, backup limits and credential portability in the README and Windows guide.
 - Load Windows export filter graphs from a file so timelines with many cuts do not exceed the Windows command-line limit.
 
 ## 1.6.0
