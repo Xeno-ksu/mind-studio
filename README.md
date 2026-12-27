@@ -6,6 +6,26 @@ A personal, local video clipping studio for psychology, persuasion, cognitive bi
 
 Maintained by [Xeno-ksu on GitHub](https://github.com/Xeno-ksu). Report bugs in [MindCut Studio Issues](https://github.com/Xeno-ksu/mind-studio/issues).
 
+## Latest update — v1.6.0
+
+MindCut Studio now has a unified Studio workspace, a richer editor, and more transparent local processing.
+
+- **Studio:** source intake, caption preview, processing progress, project grid/list, duplicate-source indicators and clip map.
+- **Editor:** clip rail, adjustable inspector, safe-zone overlay, speech markers and word-level caption editing.
+- **Assistant and automation:** saved local conversations, actual worker states, and explicit publishing policy.
+- **Performance:** platform/date/measurement-window filters and weekly calendar.
+- **Windows reliability:** newly saved keys use Windows DPAPI; the FFmpeg edit graph is read from a file on Windows to avoid the command-length limit.
+
+**Validation:** the December 10 source patch passed 228 Python tests and 78 JavaScript tests on Linux, including a real captioned portrait export. A new [Windows installer validation workflow](https://github.com/Xeno-ksu/mind-studio/actions/runs/52047719014) is underway. A downloadable installer will be linked only after native validation and distribution checks; the source preview is not a Windows installer.
+
+### Known issues and release checklist
+
+- [#2 Windows x64 installer and native export validation](https://github.com/Xeno-ksu/mind-studio/issues/2)
+- [#3 Third-party redistribution review](https://github.com/Xeno-ksu/mind-studio/issues/3)
+- [#4 Windows model and Buffer key UI persistence](https://github.com/Xeno-ksu/mind-studio/issues/4)
+
+See [the changelog](CHANGELOG.md) for prior fixes and [Windows setup and backup](docs/WINDOWS_APP.md) for the correct data paths.
+
 ## Start with the Windows app
 
 **v1.6.0 source snapshot.** This repository does not include a prebuilt v1.6.0 Windows installer. Use [Windows source setup](#optional-windows-source-setup) or see [how to build the installer](windows/packaging/README.md).
