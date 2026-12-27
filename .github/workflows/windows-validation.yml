@@ -1,0 +1,106 @@
+name: Windows installer validation
+
+on:
+  push:
+    branches: ['release/windows-validation-20261227']
+    paths:
+      - '.github/workflows/windows-validation.yml'
+      - 'windows/packaging/**'
+      - '*.py'
+      - 'tests/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 50
+    env:
+      PYTHONUTF8: '1'
+      MINDCUT_MAKENSIS: 'C:\Program Files (x86)\NSIS\makensis.exe'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build and verify pinned Windows package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $build = Join-Path $env:RUNNER_TEMP 'mindcut-build'
+          if (!(Test-Path $env:MINDCUT_MAKENSIS)) { throw 'NSIS compiler unavailable' }
+          python windows/packaging/build_windows.py prepare --build-dir $build --download-timeout 120 --download-attempts 3
+          if ($LASTEXITCODE -ne 0) { throw 'Locked input preparation failed' }
+          python windows/packaging/build_windows.py assemble --build-dir $build
+          if ($LASTEXITCODE -ne 0) { throw 'Installer assembly failed' }
+          python windows/packaging/build_windows.py verify --build-dir $build
+          if ($LASTEXITCODE -ne 0) { throw 'Installer verification failed' }
+      - name: Execute isolated setup and native media regression
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $build = Join-Path $env:RUNNER_TEMP 'mindcut-build'
+          $install = Join-Path $env:RUNNER_TEMP ('mindcut-isolated-' + [Guid]::NewGuid().ToString('N'))
+          $env:MINDCUT_DATA_DIR = Join-Path $env:RUNNER_TEMP 'mindcut-test-data'
+          $env:MINDCUT_INSTALL_LOG_DIR = Join-Path $env:RUNNER_TEMP 'mindcut-install-logs'
+          $env:HF_HOME = Join-Path $env:MINDCUT_DATA_DIR 'models'
+          $setup = Join-Path $build 'MindCut-Studio-Setup.exe'
+          $proc = Start-Process -FilePath $setup -ArgumentList "/S /ISOLATED /D=$install" -PassThru
+          if (!$proc.WaitForExit(300000)) { Stop-Process -Id $proc.Id -Force; throw 'Isolated setup timed out' }
+          if (Test-Path "$env:MINDCUT_INSTALL_LOG_DIR/install-check.log") {
+            Get-Content "$env:MINDCUT_INSTALL_LOG_DIR/install-check.log"
+          }
+          if ($proc.ExitCode -ne 0) { throw "Isolated setup failed ($($proc.ExitCode))" }
+          if (!(Test-Path "$install/mindcut-install.marker")) { throw 'Missing installed marker' }
+          $env:PATH = "$install\runtime\bin;$install\runtime;$env:PATH"
+          $bundled = Join-Path $install 'runtime/python.exe'
+          & $bundled -B -m unittest discover -s tests -p test_processor.py -v
+          if ($LASTEXITCODE -ne 0) { throw 'Native media regression failed' }
+      - name: Save build receipt and validation log (not a public installer)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-validation-evidence
+          path: |
+            ${{ runner.temp }}/mindcut-build/build-receipt.json
+            ${{ runner.temp }}/mindcut-install-logs/install-check.log
+          if-no-files-found: ignore
+          retention-days: 14
+  source-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Start a clean source preview and capture actual UI
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/preview-venv"
+          source "$RUNNER_TEMP/preview-venv/bin/activate"
+          python -m pip install -r requirements.txt
+          export MINDCUT_DATA_DIR="$RUNNER_TEMP/mindcut-preview-data"
+          export HF_HOME="$MINDCUT_DATA_DIR/models"
+          mkdir -p "$RUNNER_TEMP/mindcut-preview"
+          python serve.py --preview --port 18769 > "$RUNNER_TEMP/mindcut-preview/server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18769/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18769/ >/dev/null
+          google-chrome --headless=new --disable-dev-shm-usage --no-first-run \
+            --user-data-dir="$RUNNER_TEMP/mindcut-chrome" --window-size=1440,1000 \
+            --virtual-time-budget=5000 --screenshot="$RUNNER_TEMP/mindcut-preview/studio-v1.6.0.png" \
+            http://127.0.0.1:18769/
+          test -s "$RUNNER_TEMP/mindcut-preview/studio-v1.6.0.png"
+      - name: Save source preview screenshot
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mindcut-source-preview
+          path: ${{ runner.temp }}/mindcut-preview/studio-v1.6.0.png
+          if-no-files-found: error
+          retention-days: 14
